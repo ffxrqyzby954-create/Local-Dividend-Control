@@ -1,0 +1,494 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\ifdefined\pdfglyphtounicode
+\IfFileExists{glyphtounicode-cmr.tex}{\input{glyphtounicode-cmr.tex}}{}
+\pdfgentounicode=1
+\fi
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,longtable,calc}
+\usepackage{xspace}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=5pt}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\ri}{\operatorname{ri}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\co}{\preceq_{\mathrm{cx}}}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\SSM}{\mathcal S}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\res}{\mathbin{\upharpoonright}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\NWZ}{Nutz, Wang and Zhang\xspace}
+\newcommand{\sectiontitle}[1]{\section{#1}}
+\newcommand{\AW}{\mathcal{AW}_1}
+
+\newcommand{\K}{\mathcal K}
+\newcommand{\D}{\mathcal D}
+\newcommand{\G}{\mathcal G}
+\newcommand{\barR}{\overline R}
+\newcommand{\sig}{\sigma}
+\newcommand{\wt}{\omega}
+\newcommand{\pa}{\mathfrak a}
+\newcommand{\J}{\mathcal J}
+\newcommand{\bQ}{\mathsf Q}
+\newcommand{\cT}{\mathcal T}
+\DeclareMathOperator{\dist}{dist}
+\hypersetup{pdfauthor={Zhouding Liu},pdftitle={Local dividend control at a free boundary with several insurers}}
+\title[Local dividend control with several insurers]{Local dividend control at a free boundary\\ with several insurers}
+\author{Zhouding Liu}
+\date{December 22, 2026. Preliminary Research Draft --- Version 1.0}
+\subjclass[2020]{Primary 91G05, 93E20. Secondary 60G55, 49J52}
+\keywords{Dividend policy, compound Poisson risk, singular control, irreversible switching, free boundary}
+\begin{document}
+\begin{abstract}
+At a dividend boundary an insurer may have to distribute capital on a set of times of Lebesgue measure zero without making a single lump payment. We show that smooth claim densities and smooth ruin penalties can force any prescribed finite positive measure, up to scale, as the entire dividend measure on a fixed claim-free interval. We give a local rule for the multidimensional compound Poisson model with irreversible switching. It uses the excess value over immediate liquidation, works at corners, and recovers a running maximum formula on continuous one-company boundaries. A separate issue arises when survival of a claim has negative continuation value. We compute the upper envelope of the first-claim reward, prove that it preserves the supremum, and characterize attainment by a balance equation on optimal one-claim plans. A two-atom example has a straight dividend boundary and no optimizer there.
+\end{abstract}
+\maketitle
+
+\section{The boundary decision}\label{intro}
+A company insuring a single risk can often stay at a dividend barrier by paying its incoming premium. If another company's capital is growing, the appropriate reserve for the first company can itself move. Even on a deterministic stretch between two claims, the amount needed to follow this reserve need not have a rate.
+
+Azcue and Muler \cite{AM} ask how to act on the boundary between waiting and paying dividends in their multidimensional switching problem. They compute the value by a convergent grid scheme and give two numerical examples of mergers. The question has also been recorded as MF-OP-013 \cite{MF}. We study the local decision given the value and the range of possible optimal controls across this model. The conclusions about the whole class do not determine the locations of the curves in those two numerical examples.
+
+Write $V(x)$ for the value at reserves $x$ and $W(x)=V(x)-a\cdot x$ for the value left after deducting the cash already available. A payment from $x$ to $y\le x$ is costless in terms of future opportunities exactly when $W(y)=W(x)$. There are three further issues.
+
+\begin{enumerate}[label=(\roman*)]
+\item At a point with no such payment and no immediate switch, one can recover an optimal evolution for the upper envelope of the reward by small movements along the premium direction and small payments. Theorem~\ref{local} supplies a rule using only local tests. Theorem~\ref{curve} gives its explicit form on a continuous graph, including repeated contact and separation.
+\item Survival at exact equality of reserves and claims can destroy attainment. Theorem~\ref{relax} identifies the discontinuity that matters. Theorem~\ref{balance} distinguishes the existence of an optimizer at a specified initial state from the existence of approximate optimizers. Section~\ref{missing} gives an example in which the distinction is essential.
+\item Even when the optimizer exists and is unique, an ordinary rate plus countably many lump sums can be insufficient. The construction in Theorem~\ref{prescribe} prescribes the entire measure of releases and allows survival of successive claims. Section~\ref{smootharc} gives an example with a regular smooth parametrization of the boundary.
+\end{enumerate}
+
+The model differs from the mutual deficit coverage of Albrecher, Azcue and Muler \cite{AAM} and includes more general claim vectors than the proportional two-branch model of Azcue, Muler and Palmowski \cite{AMP}. The conditional boundary results in the discussion of \cite{MF} motivate the use of level sets. We need neither a lower bound on a marginal value below a graph nor a second derivative of $V$. We use the standard completion of the graph of a control of bounded variation, as in the impulsive control literature \cite{BM}. The correction for time spent at an atom of the claim distribution is separate from this change of parameter.
+
+\section{The model and the first claim}\label{model}
+Use coordinatewise order on $\K=[0,\infty)^d$ and write $|z|=\sum_i|z_i|$. Fix premium rates $p_i>0$, dividend weights $a_i>0$, discount $c>0$ and intensity $\lambda>0$. The uncontrolled reserves are
+\[
+ x+pt-\sum_{j\le N_t}U_j,
+\]
+where $N$ is Poisson of rate $\lambda$ and the independent marks have common law $F$ on $\K$, independent of $N$, with $F(\{0\})=0$ and finite first moment. Use the natural claim filtration. Cumulative dividends $L$ are adapted, nondecreasing in each coordinate and c\`adl\`ag, with $L(0-)=0$. Subtract $L$ from the uncontrolled reserves to obtain $Z$. A claim $u$ at reserves $z$ is survived if $u\le z$. Otherwise ruin occurs at that instant, denoted by $\zeta$, with penalty $v(z,u)$. Claims are settled before any dividend at the same time. Payments must keep reserves nonnegative and cease at ruin. The manager may switch at a stopping time $\tau$, paying a final dividend before collecting $f(Z_\tau)$. The value is the supremum of
+\begin{equation}\label{pay}
+ \E_x\left[\int_{[0,\tau\wedge\zeta]}e^{-ct}a\cdot dL_t+
+ \ind_{\{\tau<\zeta\}}e^{-c\tau} f(Z_\tau)
+ -\ind_{\{\zeta\le\tau,\ \zeta<\infty\}}e^{-c\zeta}
+ v(Z_{\zeta-},U_{N_\zeta})\right].
+\end{equation}
+Terms at infinity vanish. On its ruin domain $v$ is measurable, nonincreasing in reserves and nondecreasing in the mark, with $\E|v(0,U_1)|<\infty$. The real-valued function $f$ is continuous or coordinatewise nondecreasing and right continuous from above. In particular it is upper semicontinuous. As in \cite[eqs.~(2.14), (2.15), (3.4)]{AM}, suppose
+\begin{gather}
+ \wt(x)=\exp\left(\frac{c}{2d}\sum_i x_i/p_i\right),\qquad
+ f(x)\vee\sup_{u\nleq x}[-v(x,u)]\le C\wt(x),\label{growth}\\
+ D(x)=\lambda\int_{u\nleq x} v(x,u)\,F(du)\quad\text{is continuous}.\label{pen}
+\end{gather}
+These assumptions permit a signed switch value. The bound $|D|\le C'\wt$ follows from monotonicity and integrability at zero. A final payment of all reserves followed by switching guarantees $a\cdot x+f(0)$.
+
+\subsection{A deterministic plan}
+Write $\beta=c+\lambda$, $A=a\cdot p$, $B(x)=f(x)-a\cdot x$. Up to the first claim a plan $\pa=(\sig,L)$ consists of a planned switch time $\sig\in[0,\infty]$ and nonnegative locally finite payment measures $\nu_i$ supported on $[0,\sig]$. In the absence of claims set
+\[
+ X(t)=x+pt-L(t)\ge0,\qquad L_i(t)=\nu_i([0,t]).
+\]
+We keep the measures constant in cumulative amount beyond $\sig$. At a surviving claim the next decision starts at the post-claim reserves. Conditional on a fixed claim history these plans are deterministic, since the filtration records only whether another claim has arrived and its mark. Conversely Borel choices of such plans at successive histories yield adapted strategies by concatenation.
+
+For a continuous prospective continuation value $U$ with $\|U\|_\wt=\sup|U|/\wt<\infty$, define
+\begin{align}
+ R_U(z)&=A-\beta a\cdot z-D(z)+\lambda\int_{u\le z}U(z-u)\,F(du),\label{r}\\
+ \J(H;x,\pa)&=\int_0^\sig e^{-\beta t}H(X(t))\,dt+
+ \ind_{\{\sig<\infty\}}e^{-\beta\sig}B(X(\sig)),\label{J}\\
+ (\cT U)(x)&=a\cdot x+\sup_{\pa}\J(R_U;x,\pa).\label{bell}
+\end{align}
+Indeed, condition on the exponential first arrival and integrate dividends by parts. The endpoint term from the integration is $-e^{-\beta\sig}a\cdot X(\sig)$, including the payment at the switch. Planned jumps are countable and have zero probability of coinciding with the next arrival. Formula \eqref{J} with a finite endpoint $T$ and $W(X(T))$ in place of $B(X(T))$ will also be used for a segment followed by continuation.
+
+\begin{proposition}\label{fixed}
+The map $\cT$ is a contraction on the continuous functions of finite weighted norm, with factor $\lambda/(\lambda+c/2)$. Its fixed point is $V$. The function $W$ is coordinatewise nondecreasing and locally Lipschitz. For each $\eps>0$ a Borel choice of first-claim plans, repeated at every surviving claim, achieves at least $V-\eps$ at all initial states.
+\end{proposition}
+\begin{proof}
+The inequality $\wt(X(t)-u)\le \wt(x)e^{ct/2}$ on survival proves the contraction bound by integration. It also bounds all positive terms in \eqref{J}, while an immediate switch at zero reserves bounds the supremum below. On a compact set of starting states the running terms are bounded locally uniformly in time. The excess over $a\cdot x$ in \eqref{bell} is nondecreasing by an initial payment. For $x\le y$ first wait $h=\max_i(y_i-x_i)/p_i$, pay to $y$ and use a plan there. Writing $w(x)=(\cT U)(x)-a\cdot x$, we get
+\[
+ w(x)\ge\int_0^h e^{-\beta t}R_U(x+pt)\,dt+e^{-\beta h}w(y).
+\]
+This gives the local Lipschitz bound by comparison through coordinatewise minima. Completeness in the weighted norm proves existence of a fixed point.
+
+For measurability it suffices to use a countable family for the supremum. First truncate an infinite plan at an integer time by paying everything and switching. The discarded tail and the replacement terminal term tend to zero by \eqref{growth}. For a finite plan delay payments and the switch to the next dyadic grid point, rounding cumulative payments down to multiples of the mesh. The rounded states at each fixed time before the switch approach the original ones from above at continuity times. This is also true at the rounded terminal time relative to the original endpoint. Formula \eqref{r} is continuous under such convergence by dominated convergence, including at atoms. The same holds for $B$. Hence the payoffs converge. Feasibility of each such finite rational plan is Borel in $x$ and its payoff is Borel on that set.
+
+At the fixed point select the first feasible plan within $\eta>0$ of the supremum. Iterating the one-claim inequality over claim histories gives an upper bound for every strategy and an error at most $\eta\sum_{j\ge0}(\lambda/\beta)^j$ for the selection. Indeed, at the $j$th arrival $T_j$ the residual is bounded in absolute expectation by $C\wt(x)\E e^{-cT_j/2}\to0$. Positive payoffs are integrable by \eqref{growth} and the available premiums, so the upper bound also holds for a strategy of value $-\infty$. The selected plans have integrable negative terms in the recursion by their lower bound and the same summable upper estimates. Taking $\eta=\eps c/\beta$ proves the assertion.
+\end{proof}
+
+
+\section{Time spent at a claim threshold}\label{atom}
+A company with reserves exactly equal to a claim is solvent after payment. If its continuation value is negative, the manager may prefer to approach that reserve from below. Several coordinates of the same claim can hit their thresholds together. One must decide which coordinates to approach from below before seeing the claim.
+
+For $I\subset\{i:z_i>0\}$ put
+\[
+ C_I(z)=\{u\le z:u_i<z_i\text{ for all }i\in I\}.
+\]
+Define $R_U^I$ by replacing $\{u\le z\}$ in \eqref{r} by $C_I(z)$, leaving $D$ unchanged. Write
+\begin{equation}\label{envelope}
+ \barR_U(z)=\max_{I\subset\{i:z_i>0\}}R_U^I(z),\qquad
+ R=R_V,\quad \barR=\barR_V,\quad H=\barR-R .
+\end{equation}
+The continuity of the \emph{integrated} penalty in \eqref{pen} is the reason that $D$ stays unchanged.
+
+\begin{theorem}\label{relax}
+For every $U$ as in Proposition~\ref{fixed}, $\barR_U$ is the upper semicontinuous envelope of $R_U$, relative to $\K$, and
+\begin{equation}\label{exact}
+ \sup_{\pa}\J(R_U;x,\pa)=\max_{\pa}\J(\barR_U;x,\pa).
+\end{equation}
+The maximizers on the right admit a Borel choice. In particular, a plan realizes the original one-claim supremum at $U=V$ exactly if it maximizes the right side and
+\begin{equation}\label{avoid}
+ \int_0^\sig e^{-\beta t} H(X(t))\,dt=0 .
+\end{equation}
+An optimal strategy exists at every initial state if $V\ge0$ on the coordinate faces $\{w_i=0\}$ for all $i$ such that the law of $(U_1)_i$ has a positive atom. This includes $f(0)\ge0$. It also exists if no marginal of $F$ has a positive atom, irrespective of the sign of $f$.
+\end{theorem}
+\begin{proof}
+Along any sequence $z^k\to z$ pass to a subsequence on which $I=\{i:z_i^k<z_i\}$ is fixed. For each $u$ the survival indicators then converge to $\ind_{C_I(z)}(u)$. The integrand is uniformly bounded on the relevant compact box. Conversely every allowed $I$ is realized by approaching from below exactly in those coordinates. This proves the envelope identity, including upper semicontinuity.
+
+We record the compactness argument. Give $\sig$ the topology of $[0,\infty]$ and the locally finite payment measures the vague topology on $[0,\infty)$. With $x$ restricted to a compact box the feasible graph is compact metrizable. Indeed local mass bounds give subsequential compactness, and passing to the limit on $[0,t+\delta)$, then sending $\delta\downarrow0$, preserves each reserve constraint. Support before or at the switch is closed under these limits. At a finite limiting switch time all masses eventually have common compact support, so the terminal states converge. If $\sig\to\infty$, the positive part of the discounted terminal term tends to zero. Cumulative payments converge at all continuity times of the limit. Reverse Fatou with the uniform integrable upper bound from \eqref{growth} now proves upper semicontinuity of $\J(\barR_U;\cdot,\cdot)$. Thus the maximum exists.
+
+We prove the reverse inequality in \eqref{exact}. Fix a plan of finite duration $T$; an infinite plan can first be truncated as above. Choose the first maximizing subset $I(t)$ in \eqref{envelope} at $X(t)$, a measurable choice from a finite list. Approximate this function, off a set of arbitrarily small Lebesgue measure, by a right-continuous step function $I_0(t)$ with finitely many intervals. This follows by approximating its level sets by finite unions of intervals. For $0\le t\le T$ use the cumulative payments
+\begin{equation}\label{pulse}
+ L_i^\eps(t)=\min\left\{x_i+p_it,\
+ \sup_{0\le r\le t}\big(L_i(r)+\eps\ind_{\{i\in I_0(r)\}}\big)\right\}.
+\end{equation}
+Both entries of the minimum are nondecreasing and right continuous. The payment is between $L_i(t)$ and $L_i(t)+\eps$ and is feasible. Whenever $i\in I_0(t)$ and $X_i(t)>0$, the perturbed reserve is strictly smaller than $X_i(t)$.
+
+The issue is whether a previous extra payment can keep the reserve strictly smaller after $i$ has been removed. Only positive atom levels $b$ of the $i$th marginal matter. Within an interval starting at $r_0$ on which $i$ is absent, almost every $t$ with $X_i(t)=b$ has an earlier $s$ in that interval with $X_i(s)=b$. There is at most one first such time for each $b$. Then
+\[
+ L_i(t)-L_i(r_0)\ge L_i(t)-L_i(s)=p_i(t-s)>0.
+\]
+Consequently $L_i^\eps(t)=L_i(t)$ for all sufficiently small $\eps$ at such times. At level zero the cap in \eqref{pulse} always gives equality. There are only countably many relevant levels. It follows for almost every $t$ at which $I_0(t)=I(t)$ that $R_U(X^\eps(t))\to\barR_U(X(t))$. Indeed, for each such $t$, equalities outside the marginal atoms have $F$-measure zero, and dominated convergence applies to the remaining marks. The error integrated over the exceptional times is bounded by a constant times their measure.
+
+To recover the terminal reward exactly, wait an extra $\eps/\min_i p_i$ after $T$ and pay down to $X(T)$ before switching. The additional running integral tends to zero. This step also works for a discontinuous obstacle. Let $\eps$ tend to zero and then the exceptional measure tend to zero. This proves \eqref{exact}.
+
+Since the value in \eqref{exact} is continuous, the maximizing graph on each compact initial box is compact. To select measurably, take successive finite closed covers of the compact plan space with diameters tending to zero. At each stage retain the first piece whose intersection with earlier choices meets the maximizing section. Each fixed finite intersection is tested by projecting a compact set, so the decisions are Borel. The nested intersections determine one plan. Exhaust $\K$ by boxes. Equality \eqref{avoid} follows by subtraction. Under either final hypothesis of the theorem, $H=0$ everywhere. In particular $V(z)\ge a\cdot z+f(0)$. Iterating a maximizing selection now gives equality in the proof of Proposition~\ref{fixed}.
+\end{proof}
+
+\section{Local construction and verification}\label{construct}
+Fix $W$ and the two rewards in \eqref{envelope}. A maximizer on the right of \eqref{exact} at $U=V$ will be called an \emph{optimal relaxed plan}. The relaxation concerns only the running reward. Dividends have the same admissibility constraint throughout. A finite segment can always be followed by a maximizing continuation. Splitting and concatenating the integral then gives, for any feasible segment ending at $t$,
+\begin{equation}\label{seg}
+ W(x)\ge\int_0^t e^{-\beta r}\barR(X(r))\,dr+e^{-\beta t}W(X(t)).
+\end{equation}
+Equality holds throughout a maximizing trajectory up to its switch. These assertions include a payment at the initial or final time of the segment, or part of a payment.
+
+\subsection{Two movements and a switch}
+Set $\D(z)=\{y\le z:y\in\K,\ W(y)=W(z)\}$ and
+\[
+ \mathcal E=\{z:V(z)>f(z),\ \D(z)=\{z\}\}.
+\]
+A jump to $y\le z$ preserves value exactly for $y\in\D(z)$. If $\D(z)$ contains another point, minimizing $|y|$ on this compact set reaches either a switch contact or $\mathcal E$. On $\mathcal E$ there is a one-sided test
+\begin{align}
+ \beta W(z)-\barR(z)
+ &\le\liminf_{h\downarrow0}\frac{W(z+ph)-W(z)}{h}\notag\\
+ &\le\limsup_{h\downarrow0}\frac{W(z+ph)-W(z)}{h}
+ \le\beta W(z)-R(z).\label{drift}
+\end{align}
+For the first inequality take a maximizing plan in \eqref{exact}. It starts at $z$ without jumping and has positive duration. Use equality in \eqref{seg}, $X(h)\le z+ph$, right continuity and upper semicontinuity of $\barR$. The last inequality, valid at every $z$, follows by waiting in \eqref{seg}, using $\barR\ge R$ and $R(z+pt)\to R(z)$ as $t\downarrow0$. Thus if $H(z)=0$ the directional derivative on $\mathcal E$ is determined exactly.
+
+For $0<\delta<1$ let $R_\delta(z)$ and $B_\delta(z)$ denote the maxima of $\barR$ and $B$ over the closed $\delta$-ball about $z$ in $\K$. Put $I(h)=(1-e^{-\beta h})/\beta$. The following construction uses shrinking local tests. The numerical tolerance attached to a payment is proportional to its size, so an arbitrarily large number of small payments cannot accumulate a fixed error.
+
+\begin{theorem}\label{local}
+At a state $z$ one may use any one of the following moves satisfying its test.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Stop if $W(z)\le B_\delta(z)+\delta$.
+\item Pay $b$ from company $i$, where $0<b\le\min(\delta,z_i)$, if
+\[
+ W(z)-W(z-be_i)\le\delta b.
+\]
+\item Wait $0<h\le\delta$ with no payments if
+\[
+ W(z)\le e^{-\beta h}W(z+ph)+I(h)R_\delta(z)+\delta h .
+\]
+\end{enumerate}
+There is a choice from a finite list of moves on each compact box, with progress $b$ or $h$ bounded away from zero there unless stopping. Thus a rule can be run to stopping or indefinitely without an accumulation of moves in finite time. As $\delta\downarrow0$, every limit plan is maximizing in \eqref{exact}. If $H=0$, every such limit is an optimal first-claim decision in the original problem. In general \eqref{avoid} is the additional test.
+\end{theorem}
+\begin{proof}
+At switch contact use (a), which remains valid on a neighborhood since $B_\delta(z')\ge B(z)$ nearby and $W$ is continuous. If a payment of positive size preserves $W$, choose a strictly smaller single-coordinate payment by monotonicity. The same size works in a neighborhood by continuity and the positive tolerance. Otherwise, away from switch contact, \eqref{drift} gives (c) for some $h$ with $\barR(z)$ in place of $R_\delta(z)$ and half the tolerance. Since $R_\delta(z')\ge\barR(z)$ nearby, this move persists. A finite subcover gives the list. Use integer boxes and select the first applicable move on the smallest covering box. Upper semicontinuity of the local maxima gives Borel tests. In bounded real time the total amount paid is bounded by $|x|+|p|t$, so positive progress in time plus payments excludes accumulation.
+
+For the resulting plan write $r_\delta(t)$ for $R_\delta$ evaluated at the beginning of the wait containing $t$. Combining consecutive payments at the same time does not change their total charge. Summing the tests with discount gives
+\begin{align*}
+ W(x)\le{}&\int_0^\sig e^{-\beta t}r_\delta(t)\,dt+
+ \ind_{\{\sig<\infty\}}e^{-\beta\sig}B_\delta(X(\sig))\\
+ &+\delta\big(1+|x|+|p|/\beta+e^\beta/\beta\big).
+\end{align*}
+Indeed, $\int e^{-\beta t}\,d|L|(t)\le |x|+|p|/\beta$ by integration by parts, and the left-endpoint discounted sum of waiting lengths is at most $e^\beta/\beta$. At infinity the discounted continuation vanishes. Only states within $\delta$ of the stopping point are used for the terminal test, so at finite stopping its negative part is controlled by that test as well.
+
+Take a convergent subsequence by the compactness used in Theorem~\ref{relax}. At almost every time before the limiting stop, the beginning-of-wait states converge to the limiting reserve, since the last wait changes reserves by at most $|p|\delta$. Upper semicontinuity gives $\limsup r_\delta(t)\le\barR(X(t))$ there. For the endpoint use upper semicontinuity of $B$ and convergence of terminal states or the discounted bound at infinity. Reverse Fatou proves that the limiting objective is at least $W(x)$. Theorem~\ref{relax} gives the opposite inequality.
+\end{proof}
+
+The tests allow the use of an enlarged neighborhood only in constructing a limit. The reward of a finite-mesh rule need not approximate $V$ in a signed model. The recovery in \eqref{pulse} is what justifies the supremum in that case.
+
+
+\subsection{Which motions preserve value?}\label{velocity}
+Insert a line segment into every jump of the payments, including any at zero and at the endpoint. Use elapsed time plus total dividends as parameter $s$. The resulting functions $t(s)$ and $l(s)$ are nondecreasing in each coordinate and Lipschitz, since $t(s)+\sum_i l_i(s)=s$. Write
+\[
+ z(s)=x+pt(s)-l(s),\qquad
+ \theta=t'(s),\qquad \ell=l'(s).
+\]
+A horizontal stretch of the clock $t$ implements a lump sum. The set where $\theta=0$ can also have positive measure without containing an interval. For a feasible ray put
+\[
+ D_vW(z)=\lim_{h\downarrow0}\frac{W(z+hv)-W(z)}h
+\]
+whenever this limit exists.
+
+\begin{proposition}\label{directions}
+A feasible segment preserves the one-claim value, with continuation at its endpoint, exactly when almost everywhere in $s$,
+\begin{equation}\label{direction}
+ D_{p\theta-\ell}W(z)=\theta\{\beta W(z)-\barR(z)\},
+ \qquad \theta H(z)=0.
+\end{equation}
+If the endpoint is a switch one also requires $V=f$ there. This gives the criterion for a whole plan as well, with no endpoint condition at infinity. On a jump it is equivalent to equality of $W$ at the two ends.
+\end{proposition}
+\begin{proof}
+At almost every parameter value $t,l,z$ and $W\circ z$ are differentiable. A coordinate of $z$ equal to zero has derivative zero at such an interior point, so the indicated ray is feasible locally. Since $W$ is locally Lipschitz, replacing $z(s+h)$ by $z(s)+hz'(s)$ changes its value by $o(h)$. This proves existence of the indicated directional derivative there. The process
+\[
+ e^{-\beta t(s)}W(z(s))+
+ \int_0^s e^{-\beta t(u)}\barR(z(u))t'(u)\,du
+\]
+is locally absolutely continuous and nonincreasing by \eqref{seg} applied to each subsegment. The change of variables is legitimate since $t$ sends $t'(s)\,ds$ to ordinary time and jump times are null. Its derivative vanishes precisely under the first equality of \eqref{direction}. Replacing $\barR$ by $R$ subtracts a nonnegative integral, and replacing $W$ at a switch by $B$ subtracts the nonnegative gap $V-f$. This proves both implications. On a jump use monotonicity along the inserted segment. At infinity use \eqref{growth}.
+\end{proof}
+
+\begin{theorem}[One paying company]\label{curve}
+Use coordinates $(r,y)$, where $y$ is the reserve of company $i$ and $r$ collects the others. Suppose locally that
+\[
+ W(r,y)=W(r,b(r))\quad(y\ge b(r)),
+\]
+where $b$ is continuous, and the graph and the states below it under consideration lie in $\mathcal E\cap\{H=0\}$. Start on or below the graph. Up to exit from this neighborhood or the next claim, put
+\begin{equation}\label{sk}
+ r(t)=r_0+p_{-i}t,\qquad
+ K(t)=\max_{0\le u\le t}(y_0+p_i u-b(r(u)))^+,\qquad
+ y(t)=y_0+p_it-K(t).
+\end{equation}
+Pay only $K$ from company $i$. Every finite segment of this motion preserves value. Above the graph one can first pay the difference to the graph. If $b(r(t))-p_it$ is nonincreasing and the start is on the graph, the payment measure is $p_i\,dt-d[b(r(t))]$. Under absolute continuity its rate is $p_i-\frac{d}{dt}b(r(t))$ almost everywhere.
+\end{theorem}
+\begin{proof}
+The continuous nondecreasing regulator in \eqref{sk} keeps $y$ on or below the graph and increases only at contact. It never exceeds $y_0+p_it$ since $b\ge0$. Use the preceding parameterization. Off contact the path locally follows the premium vector and \eqref{drift} gives \eqref{direction}. At almost every contact parameter there are contacts arbitrarily close to its right, by the density theorem. Choose such increments $h\downarrow0$ and put $k=t(s+h)-t(s)$. At these endpoints
+\[
+ W(z(s+h))=W(z(s)+pk),
+\]
+because the unpaid endpoint has the same $r$ and lies on or above the graph. The identity uses only a local vertical interval by continuity. Divide the increment by $h$ and use \eqref{drift} and $k/h\to\theta$. At $\theta=0$ the quotient tends to zero by local Lipschitz continuity. Since $W\circ z$ is differentiable almost everywhere, this sequence determines its derivative. Proposition~\ref{directions} applies. The last assertion follows directly by taking the maximum in \eqref{sk}.
+\end{proof}
+
+The condition for keeping \emph{all} reserves constant is particularly simple. Paying every premium on any positive interval at a fixed state $z$ preserves value if and only if $R(z)=\beta W(z)$, by direct integration. On a flat region touching several faces, a jump is admissible without loss precisely when its endpoint belongs to the joint set $\D(z)$. Separate tests on the axes need not certify a simultaneous payment.
+
+\section{Attainment from a specified state}\label{stateattain}
+A surviving claim may move the process to a state where a supremum cannot be attained. Thus a local test alone, even one covering the whole first interarrival interval, has to be linked to subsequent decisions. We give a criterion with one nonnegative measure and linear constraints after $V$ has been found.
+
+Let $\G$ be the set of feasible pairs $(z,\pa)$ maximizing \eqref{exact} for $U=V$ and satisfying \eqref{avoid}. This is Borel by compactness of the maximizing graph on boxes and measurability of the integral of $H$. Define a kernel of mass at most $\lambda/\beta$ by
+\begin{equation}\label{qkernel}
+ \bQ(z,\pa;C)=\int_0^\sig\lambda e^{-\beta t}
+ \int_{u\le X(t)}\ind_C(X(t)-u)\,F(du)\,dt .
+\end{equation}
+It gives the discounted distribution of the starting reserves for the next decision. The formula uses the actual survival convention.
+
+\begin{theorem}\label{balance}
+An optimizer for \eqref{pay} exists from $x$ if and only if there is a finite nonnegative Borel measure $m$ carried by $\G$ whose state marginal $m_1$ satisfies
+\begin{equation}\label{bal}
+ m_1(C)=\ind_C(x)+\int\bQ(z,\pa;C)\,m(dz,d\pa)
+ \quad(C\subset\K\ \text{Borel}).
+\end{equation}
+In that case plans may be chosen deterministically from the current state and the number of claims already settled.
+\end{theorem}
+\begin{proof}
+Under an optimal strategy place mass at the initial pair and, after each survived claim before termination, at its post-claim state and chosen plan, discounted to time zero. A switch immediately after survival is a plan of duration zero. Take the expected measure. The geometric bound on the masses gives finiteness, and conditioning gives \eqref{bal}. The one-claim losses $W(z)-\J(R;z,\pa)$ are nonnegative. Their expected discounted sum is zero by the telescoping argument of Proposition~\ref{fixed}. Hence $m$ is carried by $\G$.
+
+Conversely disintegrate $m=m_1(dz)\kappa(z,d\pa)$ on these standard Borel spaces, using any feasible default off a full $m_1$-measure set. Temporarily draw plans with this kernel at every decision. Its expected discounted occupation marginal solves \eqref{bal} with $\bQ$ averaged against $\kappa$. This equation has at most one finite solution since the kernel contracts total variation by $\lambda/\beta$. Thus the expected occupation measure is $m$. All stages have zero loss almost surely, so the randomized strategy achieves $V(x)$.
+
+For clarity, one may implement the kernel using a uniform variable at each step. Encode the standard Borel plan space in $[0,1]$, take the generalized inverse of the conditional distribution, and replace any infeasible result by a feasible default. Fubini gives a fixed sequence of draws for which the stages have zero loss almost surely under the claim law. Fixing this sequence gives the stated adapted rule without external randomization.
+\end{proof}
+
+\section{A flat boundary without an optimizer}\label{missing}
+Take $d=2$, $a=p=(1,1)$, $\lambda=c=1$, $f=-20$. The linearly independent marks $(1,0)$ and $(8,8)$ have probabilities $1/2$ each. With $z=(x,y)$ set
+\[
+ v(z,u)=2\ind_{\{u_1>1\}}\,\min(1,(8-x)^+)
+       \big[2+3(1-x)^++3(1-y)^+\big].
+\]
+This bounded penalty has both required monotonicities. Its average on ruin is continuous even at $x=8$. The large claim affects both companies. Its penalty vanishes for $x\ge8$, including states with $y<8$ at which this claim still causes ruin. Define
+\[
+ I_0(r)=\int_0^\infty e^{-2t}(1-r-t)^+\,dt .
+\]
+\begin{proposition}\label{noopt}
+For every $x,y\ge0$ the value is
+\begin{equation}\label{valuex}
+ V(x,y)=x+y-2-I_0(x)-I_0(y).
+\end{equation}
+There is no optimal strategy at any initial state. In particular, on $x=1$, $0<y<1$, even a strictly positive interval with exact continuation value cannot be attained without loss.
+\end{proposition}
+\begin{proof}
+Use $U(z)=x+y-2$ as an upper continuation bound. Set $M(z)=-4-(1-x)^+-(1-y)^+$. We show that
+\begin{equation}\label{boundM}
+ R_U(z)\le M(z),\qquad R_U(z)<M(z)\ \text{if }x\ge1 .
+\end{equation}
+For $x<1$ both marks cause ruin and $R_U=M-2(y-1)^+$. For $1\le x\le7$ the smaller mark contributes $(x+y-3)/2$. Subtracting $M$ yields
+\[
+ -2(x-1)-2(y-1)^++(x+y-3)/2\le-1/2 .
+\]
+For $x>7$ the continuation integral is at most $x+y-2$, giving $R_U\le-x-y<-7$. This proves \eqref{boundM}. Since $M\le-4$ and $B\le-20$, we have $\cT U\le U$. Monotonicity and contraction give $V\le U$.
+
+Along any path $X(t)\le z+pt$ and $M$ is nondecreasing. A switch would replace the remaining integral of $M(z+pt)$, worth at least $-3$ at the switch, by at most $-20$. Thus integrating the upper bound to infinity yields \eqref{valuex} as an upper bound. A plan of infinite duration loses strictly once $x+t\ge1$. Indeed, either $X_1(t)\ge1$ and \eqref{boundM} is strict, or $X_1(t)<1$ and $M(X(t))<M(z+pt)$. At $x=1$ this applies on every positive interval.
+
+For the lower bound keep the reserves at
+\[
+ \big(\min(x+t,1-\eps),\ \min(y+t,1)\big)
+\]
+until the first claim, which is fatal. The running reward differs from $M(z+pt)$ by at most $\eps$. This proves the value and nonattainment. Below both thresholds $W$ is strictly increasing in both coordinates and a short wait preserves value. Above either threshold $W$ is flat in that coordinate. These features locate the boundary without assuming the existence of an optimal policy.
+\end{proof}
+
+At $x=1$ the smaller claim leaves the first company with zero reserves. The resulting negative continuation value disappears if the reserve is kept just below one. The failure of attainment is compatible with a continuous average ruin penalty and even with a continuously differentiable value.
+
+
+\section{Prescribing the dividend measure with smooth data}\label{design}
+We now keep the switch value nonnegative and use a smooth joint density. We can prescribe the payments themselves, including intervals in which dividends fall short of the premium. The only restriction on an unscaled prescription below is a normalization of total mass.
+
+\begin{theorem}\label{prescribe}
+Let $\mu$ be any positive Borel measure on $(0,1)$ of mass at most one. There is a two-company model with $p=(10,10)$, $a=(1,1)$, $\lambda=c=1$, $f=0$, a compactly supported smooth claim density in the open quadrant and a bounded smooth nonnegative ruin penalty with the prescribed monotonicities such that, from $(0,1)$, every optimizer before the first claim satisfies
+\begin{equation}\label{presc}
+ L_1(t)=0,\qquad L_2(t)=\mu((0,10t]),\qquad 0\le t<1/10 .
+\end{equation}
+The full open interval is observed with probability $e^{-1/10}$. The model can be chosen so that survival of two successive claims has positive probability. The optimal reserves on each claim-free stretch are uniquely determined for every starting point.
+\end{theorem}
+
+\subsection{An arbitrary reserve graph}
+We prove a more general construction. Let $b:[0,\infty)\to[0,2]$ be right continuous, vanish on $[1,\infty)$, and satisfy
+\begin{equation}\label{speed}
+ b(s')-b(s)\le s'-s\qquad (s'\ge s).
+\end{equation}
+Thus $b(s)-s$ is nonincreasing and the only jumps of $b$ are downwards. Extend $b$ constantly on the negative axis. For $z=(x,y)$ put
+\begin{equation}\label{trajectory}
+ m_z(t)=\min(x+10t,2),\qquad
+ Y_z(t)=\big(m_z(t),\min(y+10t,b(m_z(t)))\big).
+\end{equation}
+This path is right continuous with left limits and each increment is bounded above by the corresponding premium income, by \eqref{speed}. The difference $z+pt-Y_z(t)$ thus defines admissible dividends. For \eqref{presc} take
+\[
+ b(s)=1+s-\mu((0,s])\quad(0\le s<1),\qquad b(s)=0\quad(s\ge1).
+\]
+The endpoint $1/10$ is excluded since the remaining reserves of company 2 are released there.
+
+\begin{lemma}\label{designlemma}
+There is a smooth function $J$ on a neighborhood of $[0,3]^2$ with
+\[
+ J(s,t)=2s-s^2/2+\phi(s,t),\qquad
+ \phi(s,0)=0,\qquad |\phi|,\,|\partial_s\phi|,\,|\partial_t\phi|\le1/4,
+\]
+such that on each box $[0,u]\times[0,v]\subset[0,3]^2$ a maximum is attained at
+\[
+ (m,\min(v,b(m))),\qquad m=\min(u,2).
+\]
+The first coordinate is unique. The second is unique at every continuity point of $b$ at $m$.
+\end{lemma}
+\begin{proof}
+The sets $\{(s,t):t<b(s)\}$ and $\{(s,t):t>b(s-)\}$ are disjoint and open. Indeed $b$ is lower semicontinuous and $b(s-)$ upper semicontinuous by \eqref{speed}. On each open set choose a smooth nonnegative function positive precisely there. One construction sums smooth bumps on a countable covering by balls with closures in the open set, making the $k$th bump and its first $k$ derivatives bounded by $2^{-k}$. Subtract the second function from the first, integrate the result in $t$ from zero, and multiply by a sufficiently small positive constant to obtain $\phi$.
+
+For each $s$ the function increases strictly up to $b(s)$, is constant as far as $b(s-)$ and decreases strictly thereafter, with the evident restriction to the box. For $s\le1$ we have $J_s\ge3/4$. For $s\ge1$ a best second coordinate is zero and $J(s,0)$ increases strictly to $s=2$ and then decreases. This proves all assertions.
+\end{proof}
+
+\subsection{Optimality on the whole quadrant}
+Choose a smooth truncation $T(r)=\int_0^r\chi(u)\,du$ with $0\le\chi\le1$, $\chi=1$ on $[0,2]$, $\chi<1$ on $(2,\infty)$ and $\chi=0$ on $[3,\infty)$. Write $\bar z=(T(x),T(y))$. Initially let marks have any smooth probability density with compact support in $(50,51)^2$. The penalty, independent of the mark on ruin, is
+\[
+ v_0(z)=16-2|\bar z|-J(\bar z).
+\]
+It is positive because $|\bar z|\le6$ and $J\le9/4$, and it is at most $16$ since $2s-s^2/2\ge0$ on $[0,3]$ and $\phi(s,t)\ge-t/4$. Its derivatives in the two truncated variables satisfy $-4+s-\phi_s\le-3/4$ and $-2-\phi_t\le-7/4$. The required monotonicities follow. The average penalty is continuous by the density assumption.
+
+The upper bound $0\le V(z)\le |z|+20$ follows by paying out and switching or by ignoring claims and penalties for the upper estimate. If either coordinate is at most $50$, every claim is fatal and
+\begin{equation}\label{running0}
+ R(z)=4+J(\bar z)-2|z-\bar z|.
+\end{equation}
+If both coordinates exceed $50$, the continuation bound gives $R(z)\le40-|z|<0$. The maximum in a reachable box $[0,z+pt]$ is at least $4$ by taking zero. Lemma~\ref{designlemma} and the strict truncation loss therefore show that $Y_z(t)$ is a maximizer in the entire box. Indeed the truncated box has upper corner $(T(x+10t),T(y+10t))$ and the specified maximizing coordinates never exceed two. At almost every $t$ this maximizer is unique, since the discontinuity set of $b$ is countable and the only constant part of $m_z$ is at two, where $b$ is continuous.
+
+The feasible trajectory \eqref{trajectory} realizes these pointwise maxima up to the first claim, which kills it. A finite switch replaces a strictly positive remaining integral by a nonpositive terminal term. Thus the true value in this model is
+\begin{equation}\label{v0}
+ V_0(z)=|z|+\int_0^\infty e^{-2t}\{4+J(Y_z(t))\}\,dt .
+\end{equation}
+Equality forces an optimal path to agree with $Y_z$ almost everywhere, hence everywhere by right continuity. In particular a jump of $b$ cannot be resolved by waiting on the vertical part of its graph.
+
+For $0<x<1$ and $y\ge b(x)$ the excess value is independent of $y$ by \eqref{speed}. Any surplus strictly above the graph must be paid immediately. If $0<y<b(x)$, right continuity gives an initial interval of strict waiting. The excess value increases strictly with either available coordinate locally there. For the second coordinate use $J_t>0$ on a short initial interval and for the first use $J_s\ge3/4$ there. During the rest of the horizon larger boxes never reduce the pointwise maximum. At continuity points with $b(x)>0$ the graph is consequently a boundary between waiting and payments.
+
+\subsection{Surviving claims}
+To finish the construction choose a smooth probability density $k$ with compact support in $(1/16,1/8)^2$. Mix it with the preceding large-claim density with weights $\eps$ and $1-\eps$, respectively. Let $q(u)$ be a smooth nondecreasing function of $u_1$ valued in $[0,1]$, zero on the small support and one on the large support. Set
+\begin{equation}\label{newpenalty}
+ K(z)=\int_{u\le z} V_0(z-u)k(u)\,du,\qquad
+ v_\eps(z,u)=q(u)\frac{v_0(z)+\eps K(\bar z)}{1-\eps}.
+\end{equation}
+Formula \eqref{v0} fixes these data before solving the new problem. The convolution defining $K$ uses the zero extension of $V_0$, so it is smooth even if $b$ has dense jumps. Also $0\le K(z)\le |z|+20$. Take
+\[
+ M=1+\max_{[0,4]^2}\|\nabla K\|_\infty,\qquad
+ 0<\eps<\min(1/(2M),1/27).
+\]
+The derivative bounds for $v_0$ give the required monotonicity in reserves and $q$ gives monotonicity in marks. Boundedness, smoothness and \eqref{pen} follow directly.
+
+Use $V_0$ as the continuation function for the new law. If the large mark is certainly fatal, the change in \eqref{running0} is exactly $\eps(K(z)-K(\bar z))$. For $d_0=|z-\bar z|\le1$ it is bounded above by $\eps M d_0$. For $d_0>1$ use $K(z)\le d_0+26\le27d_0$. In both cases the truncation loss remains strict outside $[0,2]^2$, and there is no change inside. If both coordinates exceed $50$, the negative upper bound applies unchanged. Thus the same path realizes the same maxima. Equation \eqref{v0} is a fixed point for the new operator, so Proposition~\ref{fixed} proves optimality under repeated use of \eqref{trajectory}. The formula is Borel, and the equality argument still forces the path up to the next claim at every decision reached almost surely.
+
+For the choice giving \eqref{presc}, $b(s)\ge s$ on $0\le s<1$. On the claim-free part with $0.5<10t<0.6$ both reserves exceed $0.5$. If a small claim occurs there, then before $10t=0.65$ the first reserve after this claim stays above $0.375$ and below one, and the prescribed second reserve stays above $0.375$ by $b(s)\ge s$ and \eqref{trajectory}. A second small claim in this interval is therefore survived. The event has positive probability. This completes the proof of Theorem~\ref{prescribe}.
+
+\subsection{A smoothly parametrized boundary}\label{smootharc}
+\begin{corollary}\label{cantor}
+Smooth primitives and a regular $C^\infty$ parametrization of the dividend boundary are consistent with a compulsory nonzero singular continuous payment. Consequently rates plus countably many lump sums are not a universal optimal class.
+\end{corollary}
+\begin{proof}
+Choose a compact nowhere dense set $E\subset(1/4,3/4)$ of positive length. Let $\rho$ be a smooth nonnegative function vanishing precisely on $E$ in $[0,1]$, obtained by the bump construction above, and put
+\[
+ g(y)=\frac{\int_y^1\rho(r)\,dr}{\int_0^1\rho(r)\,dr}.
+\]
+This is strictly decreasing from one to zero. Use $b(s)=g^{-1}(s)$ on $[0,1]$ and zero afterwards. It satisfies \eqref{speed}. The graph is parametrized by $(g(y),y)$, whose derivative never vanishes. Starting at $(0,1)$, before the first claim and for $0<t<1/10$,
+\[
+ L_2(t)=10t+1-b(10t).
+\]
+The Stieltjes measure of $1-b$ equals the image of Lebesgue measure on $[0,1]$ by $g$, as seen on intervals. The set $g(E)$ has length zero by absolute continuity and monotonicity of $g$ with $g'=0$ on $E$. The image measure gives it mass $|E|$ and has no atoms by strict monotonicity. The probability of no claim up to $1/10$ is $e^{-1/10}$. One may also start at an interior point $(x,b(x))$ with $0<x<\min g(E)$.
+\end{proof}
+
+The construction can force both mechanisms in one trajectory. For example, prescribe half of a continuous singular probability and half of a probability giving positive mass to every rational point of $(0,1)$. The unique claim-free payments then have dense jumps as well as a singular continuous part. No nonempty time interval on this stretch is described by a continuous reserve trajectory. These examples use the freedom to choose the penalty. They give no corresponding impossibility assertion for a zero penalty with a specified merger reward.
+
+\begin{thebibliography}{99}
+\bibitem{AAM}
+H.~Albrecher, P.~Azcue and N.~Muler,
+Optimal dividend strategies for two collaborating insurance companies,
+\emph{Adv. Appl. Probab.} \textbf{49} (2017), 515--548.
+\href{https://arxiv.org/abs/1505.03980}{arXiv:1505.03980}.
+
+\bibitem{AM}
+P.~Azcue and N.~Muler,
+A multidimensional problem of optimal dividends with irreversible switching: a convergent numerical scheme,
+\emph{Appl. Math. Optim.} \textbf{83} (2021), 1613--1649.
+\href{https://doi.org/10.1007/s00245-019-09602-0}{doi:10.1007/s00245-019-09602-0}.
+Equation numbers refer to \href{https://arxiv.org/abs/1804.02547v2}{arXiv:1804.02547v2}.
+
+\bibitem{AMP}
+P.~Azcue, N.~Muler and Z.~Palmowski,
+Optimal dividend payments for a two-dimensional insurance risk process,
+\emph{Eur. Actuar. J.} \textbf{9} (2019), 241--272.
+\href{https://doi.org/10.1007/s13385-018-0182-6}{doi:10.1007/s13385-018-0182-6}.
+
+\bibitem{BM}
+A.~Bressan and M.~Mazzola,
+Graph completions for impulsive feedback controls,
+\emph{J. Math. Anal. Appl.} \textbf{412} (2014), 976--988.
+\href{https://doi.org/10.1016/j.jmaa.2013.11.015}{doi:10.1016/j.jmaa.2013.11.015}.
+
+\bibitem{MF}
+MathFinLib contributors,
+The optimal local control on the free boundary of the dividend problem for $n\ge2$ insurers,
+\href{https://github.com/formal-applied-math/mathfinlib/issues/549}{MF-OP-013, issue 549},
+including the conditional results recorded on
+\href{https://github.com/formal-applied-math/mathfinlib/issues/549\#issuecomment-7569693073}{9 December 2026}.
+\end{thebibliography}
+\end{document}
